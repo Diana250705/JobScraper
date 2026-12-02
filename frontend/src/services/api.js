@@ -1,14 +1,16 @@
 import axios from "axios";
 
-const BASE_URL = "http://localhost:8000/api";
+// URL del backend según el entorno de ejecución
+const BASE_URL =
+    import.meta.env.VITE_API_URL || "http://localhost:8000/api";
 
 // Cliente Axios con URL base del backend
 export const api = axios.create({
     baseURL: BASE_URL,
-    timeout: 60000,
+    timeout: 120000,
 });
 
-// Petición POST al endpoint de scraping enviando criterios y perfil
+// Petición POST al endpoint de scraping
 export async function scrapeJobs(searchParams, profile) {
     const { data } = await api.post("/scrape", {
         search: searchParams,
@@ -17,7 +19,7 @@ export async function scrapeJobs(searchParams, profile) {
     return data;
 }
 
-// Lista de IDs al endpoint de comparación para obtener sus detalles resumidos
+// Comparación de ofertas laborales
 export async function compareJobs(jobIds) {
     const { data } = await api.post("/compare", jobIds);
     return data;
