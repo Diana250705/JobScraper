@@ -18,7 +18,7 @@ const DEFAULT_PROFILE = {
 
 export function Dashboard() {
     // Hook personalizado con la lógica de ofertas
-    const { jobs, loading, error, meta, selected, search, toggleSelect, getComparison, filterJobs } = useJobs();
+    const { jobs, loading, error, meta, selected, search, reset, toggleSelect, getComparison, filterJobs } = useJobs();
 
     // Estados locales para búsqueda, filtros, comparación y exportación
     const [query, setQuery] = useState("");
@@ -35,6 +35,19 @@ export function Dashboard() {
         e.preventDefault();
         if (!query.trim()) return;
         search({ query, location: profile.location, max_pages: 2 }, profile);
+    };
+
+    // Limpia la búsqueda actual y devuelve al estado inicial en la parte superior
+    const handleReset = () => {
+        setQuery("");
+        setProfile((p) => ({ ...p, location: DEFAULT_PROFILE.location }));
+        setFilters({ minScore: 0 });
+        setComparing(false);
+        setCompareData(null);
+        setExportSuccess(false);
+        setExportMessage("");
+        reset();
+        window.scrollTo({ top: 0, behavior: "smooth" });
     };
 
     // Obtiene las ofertas seleccionadas para comparación y abre el modal
@@ -236,7 +249,15 @@ export function Dashboard() {
             {/* Cabecera principal con buscador general y selector de ubicación */}
             <header className="dashboard-header">
                 <div className="header-content">
-                    <h1 className="header-title">JobScraper Perú</h1>
+                    <h1 className="header-title">
+                        <button
+                            type="button"
+                            onClick={handleReset}
+                            className="header-title-button"
+                        >
+                            JobScraper Perú
+                        </button>
+                    </h1>
                     <form onSubmit={handleSearch} className="search-form">
                         <input
                             value={query}
@@ -266,6 +287,7 @@ export function Dashboard() {
                     <FilterPanel
                         profile={profile}
                         onProfileChange={setProfile}
+                        filters={filters}
                         onFilterChange={setFilters}
                         sources={meta.sources}
                     />

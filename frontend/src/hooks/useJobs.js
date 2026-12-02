@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useRef } from "react";
 import { scrapeJobs, compareJobs } from "../services/api";
 
 // Custom hook para gestionar el estado y la lógica de las ofertas de empleo
@@ -9,20 +9,36 @@ export function useJobs() {
     const [error, setError] = useState(null);
     const [selected, setSelected] = useState([]); // IDs de ofertas seleccionadas para comparar
     const [meta, setMeta] = useState({ total: 0, sources: [] });
+    const searchIdRef = useRef(0);
 
     // Llama al backend para el scraping y ordenamiento de ofertas
     const search = useCallback(async (searchParams, profile) => {
+        const currentSearchId = ++searchIdRef.current;
         setLoading(true);
         setError(null);
         try {
             const result = await scrapeJobs(searchParams, profile);
+            if (currentSearchId !== searchIdRef.current) return;
             setJobs(result.jobs || []);
             setMeta({ total: result.total, sources: result.sources || [] });
         } catch (err) {
+            if (currentSearchId !== searchIdRef.current) return;
             setError(err.response?.data?.detail || "Error al conectar con el servidor");
         } finally {
-            setLoading(false);
+            if (currentSearchId === searchIdRef.current) {
+                setLoading(false);
+            }
         }
+    }, []);
+
+    // Limpia los resultados, errores y selección de la búsqueda actual
+    const reset = useCallback(() => {
+        searchIdRef.current += 1;
+        setJobs([]);
+        setLoading(false);
+        setError(null);
+        setSelected([]);
+        setMeta({ total: 0, sources: [] });
     }, []);
 
     // Selecciona/Deselecciona una oferta de trabajo para comparación (límite de 4 ofertas)
@@ -69,6 +85,7 @@ export function useJobs() {
         meta,
         selected,
         search,
+        reset,
         toggleSelect,
         getComparison,
         filterJobs,

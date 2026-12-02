@@ -96,6 +96,29 @@ body {
   color: var(--primary);
 }
 
+.header-title-button {
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+  transition: opacity var(--transition-fast);
+}
+
+.header-title-button:hover {
+  opacity: 0.85;
+}
+
+.header-title-button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
 .search-form {
   display: flex;
   gap: 12px;

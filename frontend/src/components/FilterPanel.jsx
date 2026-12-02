@@ -1,8 +1,6 @@
-import { useState } from "react";
-
 // Componente del panel lateral que gestiona tanto el perfil del usuario como los filtros de resultados
-export function FilterPanel({ profile, onProfileChange, onFilterChange, sources = [] }) {
-    const [scoreVal, setScoreVal] = useState(0);
+export function FilterPanel({ profile, onProfileChange, filters = { minScore: 0 }, onFilterChange, sources = [] }) {
+    const scoreVal = filters.minScore ?? 0;
     // Función auxiliar para actualizar una clave específica en el objeto de perfil
     const update = (key, val) => onProfileChange((p) => ({ ...p, [key]: val }));
 
@@ -55,8 +53,7 @@ export function FilterPanel({ profile, onProfileChange, onFilterChange, sources 
                         value={scoreVal}
                         onChange={(e) => {
                             const val = Number(e.target.value);
-                            setScoreVal(val);
-                            onFilterChange({ minScore: val }); // Filtrado por coincidencia mínima
+                            onFilterChange((prev) => ({ ...prev, minScore: val })); // Filtrado por coincidencia mínima
                         }} />
                     <span className="range-value">{scoreVal}</span>
                 </div>
@@ -66,7 +63,8 @@ export function FilterPanel({ profile, onProfileChange, onFilterChange, sources 
             {sources.length > 0 && (
                 <label className="filter-label">Portal
                     <select className="filter-select"
-                        onChange={(e) => onFilterChange({ source: e.target.value || undefined })}>
+                        value={filters.source || ""}
+                        onChange={(e) => onFilterChange((prev) => ({ ...prev, source: e.target.value || undefined }))}>
                         <option value="">Todos</option>
                         {sources.map((s) => <option key={s} value={s}>{s}</option>)}
                     </select>
